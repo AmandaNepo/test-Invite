@@ -59,7 +59,7 @@
     padding-top: env(safe-area-inset-top, 0px);
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
-  html { background: var(--paper); }
+  html { background: var(--paper); overflow-x: clip; }
   body {
     position: relative;
     min-height: 100vh;
@@ -68,7 +68,7 @@
     color: var(--ink);
     background: var(--paper);
     line-height: 1.45;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
   /* light crayon grain over everything */
   body::after {
@@ -182,7 +182,7 @@
     z-index: 2;
     max-width: 36rem;
     margin: 0 auto;
-    padding: 2rem 1.25rem calc(min(100vw, 640px) * 0.31 + 24px);
+    padding: 112px 1.25rem calc(min(100vw, 470px) * 0.42 + 14px);
   }
 
   /* title on a cream panel inside a coral + olive checkerboard frame */
@@ -235,6 +235,36 @@
       4px 6px 0 rgba(59, 22, 18, 0.2);
     text-wrap: balance;
   }
+  /* elves around the title, kept clear of the text */
+  .toplights { position: absolute; left: 0; right: 0; top: 8px; width: 100%; height: 70px; overflow: visible; pointer-events: none; }
+  .elf { position: absolute; pointer-events: none; z-index: 3; }
+  .elf svg { display: block; width: 100%; height: auto; overflow: visible;
+    filter: drop-shadow(1.6px 0 0 #fff) drop-shadow(-1.6px 0 0 #fff) drop-shadow(0 1.6px 0 #fff) drop-shadow(0 -1.6px 0 #fff); }
+  .strand { position: absolute; top: 8px; width: 20px; height: 700px; overflow: visible; pointer-events: none; z-index: 1; }
+  .strand.left { left: 2px; }
+  .strand.right { right: 2px; }
+  /* side elves hang off the light strands, over the card edges (never the text) */
+  .side-elf { width: 50px; }
+  .side-elf.one { left: -13px; top: 250px; }
+  .side-elf.two { right: -13px; top: 470px; }
+  .side-elf.two .swing { animation-delay: -1.3s; }
+  .elf-sitter { width: 66px; left: 10px; top: -64px; }
+  .swing { animation: swing 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0%; }
+  @keyframes swing { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+  .kickA, .kickB { animation: kick 1s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0%; }
+  .kickB { animation-delay: -0.5s; }
+  @keyframes kick { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(16deg); } }
+  .reach { animation: reach 1.8s ease-in-out infinite; transform-box: fill-box; transform-origin: 0% 100%; }
+  @keyframes reach { 50% { transform: rotate(-8deg); } }
+  .glow { animation: twinkle 1.2s ease-in-out infinite; }
+  .brush { animation: brush 1.2s ease-in-out infinite; transform-box: view-box; transform-origin: 50px 70px; }
+  @keyframes brush { 0%, 100% { transform: rotate(36deg); } 50% { transform: rotate(10deg); } }
+  /* hammer swings up, then lands on the sleigh */
+  .strike { animation: strike 0.9s ease-in infinite; transform-box: view-box; transform-origin: 50px 70px; }
+  @keyframes strike { 0%, 30% { transform: rotate(-60deg); } 55% { transform: rotate(0deg); } 65% { transform: rotate(-6deg); } 100% { transform: rotate(-60deg); } }
+  .impact { animation: impact 0.9s linear infinite; opacity: 0; }
+  @keyframes impact { 0%, 52% { opacity: 0; } 56% { opacity: 1; } 75%, 100% { opacity: 0; } }
+
   .about {
     margin-top: 1rem;
     display: flex;
@@ -243,7 +273,8 @@
   }
   .about svg { flex: 0 0 auto; width: 78px; height: auto; overflow: visible; }
   .about p { font-size: 1.0625rem; line-height: 1.4; }
-  .about strong { font-weight: 700; color: var(--red); }
+  .card.about { background: var(--teal); color: #fff7e2; }
+  .about strong { font-weight: 700; color: #ffffff; }
 
   .card {
     margin-top: 1rem;
@@ -366,7 +397,7 @@
     .prop, .walker { scale: 1.35; transform-origin: 50% 100%; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .walker, .walker *, .bulb, .bob, .legA, .legB, .nod, .paw, .hammer-arm, .spark, .breathe, .zzz, .lantern-glow, .tug, .sway { animation: none !important; }
+    .walker, .walker *, .bulb, .strike, .impact, .swing, .kickA, .kickB, .reach, .glow, .brush, .bob, .legA, .legB, .nod, .paw, .hammer-arm, .spark, .breathe, .zzz, .lantern-glow, .tug, .sway { animation: none !important; }
     .zzz { opacity: 0.8; }
   }
 </style>
@@ -533,6 +564,91 @@
       </g>
       <use href="#elf-fix" width="70" height="80"/>
     </symbol>
+    <!-- chibi elf head, like the reference drawing -->
+    <symbol id="ehead" viewBox="0 0 80 70" overflow="visible">
+      <g stroke="#3b1612" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M21 42 L5 31 L22 50 Z" fill="#f2a593"/>
+        <path d="M59 42 L75 31 L58 50 Z" fill="#f2a593"/>
+        <circle cx="40" cy="45" r="21" fill="#f6b8a2"/>
+        <path d="M22 37 C 26 43, 30 39, 33 43 C 36 38, 40 43, 44 39 C 47 43, 52 38, 57 42" fill="none" stroke="#b5603c" stroke-width="2"/>
+        <path d="M19 34 C 18 14, 40 0, 62 4 C 74 6, 80 16, 76 26 C 72 20, 64 16, 58 18 C 61 24, 62 30, 61 34 Z" fill="#2f7d8c"/>
+        <path d="M30 28 C 34 14, 48 8, 60 8" fill="none" stroke="#1f5c68" stroke-width="1.2"/>
+        <circle cx="75" cy="28" r="6.5" fill="#ffffff"/>
+        <path d="M16 35 C 15 28, 23 27, 27 29 C 31 25, 37 26, 40 28 C 44 25, 50 26, 53 29 C 58 26, 66 28, 64 35 C 66 41, 58 42, 54 40 C 50 43, 44 42, 40 40 C 36 43, 30 42, 27 40 C 22 43, 14 41, 16 35 Z" fill="#ffffff"/>
+      </g>
+      <ellipse cx="33" cy="48" rx="1.9" ry="2.6" fill="#3b1612"/><ellipse cx="47" cy="48" rx="1.9" ry="2.6" fill="#3b1612"/>
+      <circle cx="27" cy="54" r="3.4" fill="#ff7a8a" opacity="0.75"/><circle cx="53" cy="54" r="3.4" fill="#ff7a8a" opacity="0.75"/>
+      <path d="M35 55 Q40 61 45 55" fill="none" stroke="#3b1612" stroke-width="1.7" stroke-linecap="round"/>
+    </symbol>
+    <!-- elf hanging from a string of lights -->
+    <symbol id="elf-hang" viewBox="0 0 80 132" overflow="visible">
+      <g class="swing">
+        <path d="M31 87 C 20 66, 15 36, 20 9" fill="none" stroke="#3b1612" stroke-width="9" stroke-linecap="round"/><path d="M31 87 C 20 66, 15 36, 20 9" fill="none" stroke="#2f7d8c" stroke-width="6" stroke-linecap="round"/><path d="M49 87 C 60 66, 65 36, 60 9" fill="none" stroke="#3b1612" stroke-width="9" stroke-linecap="round"/><path d="M49 87 C 60 66, 65 36, 60 9" fill="none" stroke="#2f7d8c" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="20" cy="8" r="4.6" fill="#e0313a" stroke="#3b1612" stroke-width="1.6"/><circle cx="60" cy="8" r="4.6" fill="#e0313a" stroke="#3b1612" stroke-width="1.6"/>
+        <g class="kickA" stroke="#3b1612" stroke-width="1.6" stroke-linejoin="round"><rect x="30" y="110" width="8" height="17" rx="3" fill="url(#candy)"/><path d="M29 125 L39 125 L39 131 C 34 134, 26 133, 25 129 Z" fill="#7aa33a"/></g><g class="kickB" stroke="#3b1612" stroke-width="1.6" stroke-linejoin="round"><rect x="42" y="110" width="8" height="17" rx="3" fill="url(#candy)"/><path d="M41 125 L51 125 L55 129 C 54 133, 46 134, 41 131 Z" fill="#7aa33a"/></g>
+        <g stroke="#3b1612" stroke-width="1.6" stroke-linejoin="round"><path d="M28 85 C 25 96, 24 106, 26 112 L54 112 C 56 106, 55 96, 52 85 Z" fill="#2f7d8c"/><path d="M29 85 L40 92 L51 85" fill="none" stroke="#1f5c68" stroke-width="1.2"/><rect x="25" y="103" width="30" height="5" fill="#6b3a24"/><rect x="37" y="102" width="6" height="7" fill="#f2b632"/></g>
+        <use href="#ehead" y="20" width="80" height="70"/>
+      </g>
+    </symbol>
+    <!-- elf sitting on the frame, screwing in a bulb -->
+    <symbol id="elf-bulb" viewBox="0 0 90 116" overflow="visible">
+      <path d="M29 68 C 22 76, 19 84, 20 90" fill="none" stroke="#3b1612" stroke-width="9" stroke-linecap="round"/><path d="M29 68 C 22 76, 19 84, 20 90" fill="none" stroke="#2f7d8c" stroke-width="6" stroke-linecap="round"/><circle cx="20" cy="91" r="4.6" fill="#f6b8a2" stroke="#3b1612" stroke-width="1.6"/>
+      <g class="kickA" stroke="#3b1612" stroke-width="1.6" stroke-linejoin="round"><rect x="30" y="88" width="8" height="17" rx="3" fill="url(#candy)"/><path d="M29 103 L39 103 L39 109 C 34 112, 26 111, 25 107 Z" fill="#7aa33a"/></g><g class="kickB" stroke="#3b1612" stroke-width="1.6" stroke-linejoin="round"><rect x="42" y="88" width="8" height="17" rx="3" fill="url(#candy)"/><path d="M41 103 L51 103 L55 107 C 54 111, 46 112, 41 109 Z" fill="#7aa33a"/></g>
+      <g stroke="#3b1612" stroke-width="1.6" stroke-linejoin="round"><path d="M28 63 C 25 74, 24 84, 26 90 L54 90 C 56 84, 55 74, 52 63 Z" fill="#2f7d8c"/><path d="M29 63 L40 70 L51 63" fill="none" stroke="#1f5c68" stroke-width="1.2"/><rect x="25" y="81" width="30" height="5" fill="#6b3a24"/><rect x="37" y="80" width="6" height="7" fill="#f2b632"/></g>
+      <use href="#ehead" width="80" height="70"/>
+      <g class="reach">
+        <path d="M51 68 C 62 60, 70 48, 73 37" fill="none" stroke="#3b1612" stroke-width="9" stroke-linecap="round"/><path d="M51 68 C 62 60, 70 48, 73 37" fill="none" stroke="#2f7d8c" stroke-width="6" stroke-linecap="round"/>
+        <rect x="69.5" y="27" width="7" height="6" fill="#8f8a80" stroke="#3b1612" stroke-width="1.4"/>
+        <ellipse class="glow" cx="73" cy="19" rx="6.5" ry="8.5" fill="#f2b632" stroke="#3b1612" stroke-width="1.4"/>
+        <circle cx="73" cy="36" r="4.6" fill="#f6b8a2" stroke="#3b1612" stroke-width="1.6"/>
+      </g>
+    </symbol>
+    <!-- elf hammering -->
+    <symbol id="elf-hammer2" viewBox="0 0 100 112" overflow="visible">
+      <path d="M29 67 C 22 74, 20 80, 21 86" fill="none" stroke="#3b1612" stroke-width="9" stroke-linecap="round"/><path d="M29 67 C 22 74, 20 80, 21 86" fill="none" stroke="#2f7d8c" stroke-width="6" stroke-linecap="round"/><circle cx="21" cy="87" r="4.6" fill="#f6b8a2" stroke="#3b1612" stroke-width="1.6"/>
+      <g stroke="#3b1612" stroke-width="1.6" stroke-linejoin="round"><rect x="30" y="89" width="8" height="15" rx="3" fill="url(#candy)"/><rect x="42" y="89" width="8" height="15" rx="3" fill="url(#candy)"/><path d="M38 102 L38 108 L24 108 C 19 108, 17 103, 22 101 Z" fill="#7aa33a"/><path d="M42 102 L42 108 L56 108 C 61 108, 63 103, 58 101 Z" fill="#7aa33a"/></g>
+      <g stroke="#3b1612" stroke-width="1.6" stroke-linejoin="round"><path d="M28 63 C 25 74, 24 84, 26 90 L54 90 C 56 84, 55 74, 52 63 Z" fill="#2f7d8c"/><path d="M29 63 L40 70 L51 63" fill="none" stroke="#1f5c68" stroke-width="1.2"/><rect x="25" y="81" width="30" height="5" fill="#6b3a24"/><rect x="37" y="80" width="6" height="7" fill="#f2b632"/></g>
+      <use href="#ehead" width="80" height="70"/>
+      <g class="strike">
+        <path d="M50 70 L70 72" fill="none" stroke="#3b1612" stroke-width="9" stroke-linecap="round"/><path d="M50 70 L70 72" fill="none" stroke="#2f7d8c" stroke-width="6" stroke-linecap="round"/>
+        <rect x="70" y="69.5" width="16" height="4.5" rx="2" fill="#6b3a24" stroke="#3b1612" stroke-width="1.3"/>
+        <rect x="84" y="62" width="9" height="19" rx="2" fill="#8f8a80" stroke="#3b1612" stroke-width="1.4"/>
+        <circle cx="71" cy="72" r="4.6" fill="#f6b8a2" stroke="#3b1612" stroke-width="1.6"/>
+      </g>
+      <g class="impact" stroke="#f2b632" stroke-width="2.4" stroke-linecap="round"><path d="M97 62 L103 56 M98 72 L106 72 M97 82 L103 88"/></g>
+    </symbol>
+    <!-- elf painting the sleigh -->
+    <symbol id="elf-paint" viewBox="0 0 100 112" overflow="visible">
+      <path d="M29 67 C 22 74, 20 80, 21 86" fill="none" stroke="#3b1612" stroke-width="9" stroke-linecap="round"/><path d="M29 67 C 22 74, 20 80, 21 86" fill="none" stroke="#2f7d8c" stroke-width="6" stroke-linecap="round"/><circle cx="21" cy="87" r="4.6" fill="#f6b8a2" stroke="#3b1612" stroke-width="1.6"/>
+      <g stroke="#3b1612" stroke-width="1.6" stroke-linejoin="round"><rect x="30" y="89" width="8" height="15" rx="3" fill="url(#candy)"/><rect x="42" y="89" width="8" height="15" rx="3" fill="url(#candy)"/><path d="M38 102 L38 108 L24 108 C 19 108, 17 103, 22 101 Z" fill="#7aa33a"/><path d="M42 102 L42 108 L56 108 C 61 108, 63 103, 58 101 Z" fill="#7aa33a"/></g>
+      <g stroke="#3b1612" stroke-width="1.6" stroke-linejoin="round"><path d="M28 63 C 25 74, 24 84, 26 90 L54 90 C 56 84, 55 74, 52 63 Z" fill="#2f7d8c"/><path d="M29 63 L40 70 L51 63" fill="none" stroke="#1f5c68" stroke-width="1.2"/><rect x="25" y="81" width="30" height="5" fill="#6b3a24"/><rect x="37" y="80" width="6" height="7" fill="#f2b632"/></g>
+      <use href="#ehead" width="80" height="70"/>
+      <g class="brush">
+        <path d="M50 70 C 60 66, 66 62, 72 58" fill="none" stroke="#3b1612" stroke-width="9" stroke-linecap="round"/><path d="M50 70 C 60 66, 66 62, 72 58" fill="none" stroke="#2f7d8c" stroke-width="6" stroke-linecap="round"/>
+        <path d="M72 58 L88 42" stroke="#3b1612" stroke-width="5" stroke-linecap="round"/>
+        <path d="M72 58 L88 42" stroke="#c98a4a" stroke-width="3" stroke-linecap="round"/>
+        <path d="M86 44 C 88 36, 96 34, 95 40 C 94 44, 90 46, 86 44 Z" fill="#e0313a" stroke="#3b1612" stroke-width="1.4"/>
+        <circle cx="72" cy="58" r="4.6" fill="#f6b8a2" stroke="#3b1612" stroke-width="1.6"/>
+      </g>
+    </symbol>
+    <!-- elf hanging onto a vertical string of lights -->
+    <symbol id="elf-climb" viewBox="0 0 80 132" overflow="visible">
+      <g class="swing">
+        <path d="M31 87 C 24 62, 32 32, 38 10" fill="none" stroke="#3b1612" stroke-width="9" stroke-linecap="round"/><path d="M31 87 C 24 62, 32 32, 38 10" fill="none" stroke="#2f7d8c" stroke-width="6" stroke-linecap="round"/><path d="M49 87 C 54 62, 46 38, 42 18" fill="none" stroke="#3b1612" stroke-width="9" stroke-linecap="round"/><path d="M49 87 C 54 62, 46 38, 42 18" fill="none" stroke="#2f7d8c" stroke-width="6" stroke-linecap="round"/>
+        <g class="kickA" stroke="#3b1612" stroke-width="1.6" stroke-linejoin="round"><rect x="30" y="110" width="8" height="17" rx="3" fill="url(#candy)"/><path d="M29 125 L39 125 L39 131 C 34 134, 26 133, 25 129 Z" fill="#7aa33a"/></g>
+        <g class="kickB" stroke="#3b1612" stroke-width="1.6" stroke-linejoin="round"><rect x="42" y="110" width="8" height="17" rx="3" fill="url(#candy)"/><path d="M41 125 L51 125 L55 129 C 54 133, 46 134, 41 131 Z" fill="#7aa33a"/></g>
+        <g stroke="#3b1612" stroke-width="1.6" stroke-linejoin="round"><path d="M28 85 C 25 96, 24 106, 26 112 L54 112 C 56 106, 55 96, 52 85 Z" fill="#2f7d8c"/><rect x="25" y="103" width="30" height="5" fill="#6b3a24"/><rect x="37" y="102" width="6" height="7" fill="#f2b632"/></g>
+        <use href="#ehead" y="20" width="80" height="70"/>
+        <circle cx="38" cy="10" r="4.6" fill="#e0313a" stroke="#3b1612" stroke-width="1.6"/><circle cx="42" cy="18" r="4.6" fill="#e0313a" stroke="#3b1612" stroke-width="1.6"/>
+      </g>
+    </symbol>
+    <!-- the bottom scene: sleigh with elves fixing it up -->
+    <symbol id="fixup" viewBox="0 0 400 180" overflow="visible">
+      <path d="M20 168 C 120 160, 280 160, 380 168" fill="none" stroke="#3b1612" stroke-width="1.2" opacity="0.35"/>
+      <g transform="translate(70 34)"><use href="#sleigh" width="220" height="150"/></g>
+      <g transform="translate(96 24) scale(0.72)"><use href="#elf-paint" width="100" height="112"/></g>
+      <g transform="translate(320 86) scale(-0.78 0.78)"><use href="#elf-hammer2" width="100" height="112"/></g>
+    </symbol>
   </defs>
 </svg>
 
@@ -562,23 +678,27 @@
   <div class="prop" style="top:calc(410px + 28%); left:-30px; width:76px"><svg viewBox="0 0 80 150"><use href="#pine"/></svg></div>
   <div class="prop" style="top:calc(410px + 40%); right:-28px; width:82px"><svg viewBox="0 0 80 150"><use href="#pine"/></svg></div>
 
-  <!-- elves trudging along the margins -->
-  <div class="walker" style="top:calc(410px + 14%); --from:-8px; --to:70px; --dur:9s"><svg viewBox="0 0 50 80"><g class="flip"><use href="#elf-carry"/></g></svg></div>
-  <div class="walker" style="top:calc(410px + 33%); --from:calc(100% - 50px); --to:calc(100% - 120px); --dur:8s; --delay:-3s"><svg viewBox="0 0 50 80"><g class="flip"><use href="#elf-walk"/></g></svg></div>
 
   <!-- the crash site -->
   <div class="stage">
-    <div style="left:0; bottom:10px; width:76%"><svg viewBox="0 0 400 160"><use href="#team"/></svg></div>
-    <div style="right:0; bottom:8px; width:23%"><svg viewBox="0 0 100 80"><use href="#elf-toy"/></svg></div>
+    <div style="left:50%; bottom:4px; width:min(100%, 470px); transform:translateX(-50%)"><svg viewBox="0 0 400 180"><use href="#fixup"/></svg></div>
   </div>
-  <div class="walker" style="bottom:2px; width:100px; --from:-110px; --to:calc(100% + 10px); --dur:18s"><svg viewBox="0 0 110 80"><g class="flip"><use href="#elf-sled"/></g></svg></div>
 </div>
 
 <canvas id="fallers" aria-hidden="true"></canvas>
 <canvas id="burst" aria-hidden="true"></canvas>
 
 <div class="wrap">
+  <svg class="toplights" viewBox="0 0 400 70" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 4 Q200 70 400 4" fill="none" stroke="#3b1612" stroke-width="1.6"/>
+    <g class="bulb"><rect x="26.1" y="11.8" width="5" height="4" fill="#3b1612"/><ellipse cx="28.6" cy="19.8" rx="5" ry="7" fill="#e0313a" stroke="#3b1612" stroke-width="1.2"/></g><g class="bulb"><rect x="54.6" y="19.2" width="5" height="4" fill="#3b1612"/><ellipse cx="57.1" cy="27.2" rx="5" ry="7" fill="#c7c14a" stroke="#3b1612" stroke-width="1.2"/></g><g class="bulb"><rect x="83.2" y="25.2" width="5" height="4" fill="#3b1612"/><ellipse cx="85.7" cy="33.2" rx="5" ry="7" fill="#f2b632" stroke="#3b1612" stroke-width="1.2"/></g><g class="bulb"><rect x="111.8" y="29.9" width="5" height="4" fill="#3b1612"/><ellipse cx="114.3" cy="37.9" rx="5" ry="7" fill="#2f7d8c" stroke="#3b1612" stroke-width="1.2"/></g><g class="bulb"><rect x="140.4" y="33.3" width="5" height="4" fill="#3b1612"/><ellipse cx="142.9" cy="41.3" rx="5" ry="7" fill="#ef8f7a" stroke="#3b1612" stroke-width="1.2"/></g><g class="bulb"><rect x="168.9" y="35.3" width="5" height="4" fill="#3b1612"/><ellipse cx="171.4" cy="43.3" rx="5" ry="7" fill="#e0313a" stroke="#3b1612" stroke-width="1.2"/></g><g class="bulb"><rect x="197.5" y="36.0" width="5" height="4" fill="#3b1612"/><ellipse cx="200.0" cy="44.0" rx="5" ry="7" fill="#c7c14a" stroke="#3b1612" stroke-width="1.2"/></g><g class="bulb"><rect x="226.1" y="35.3" width="5" height="4" fill="#3b1612"/><ellipse cx="228.6" cy="43.3" rx="5" ry="7" fill="#f2b632" stroke="#3b1612" stroke-width="1.2"/></g><g class="bulb"><rect x="254.6" y="33.3" width="5" height="4" fill="#3b1612"/><ellipse cx="257.1" cy="41.3" rx="5" ry="7" fill="#2f7d8c" stroke="#3b1612" stroke-width="1.2"/></g><g class="bulb"><rect x="283.2" y="29.9" width="5" height="4" fill="#3b1612"/><ellipse cx="285.7" cy="37.9" rx="5" ry="7" fill="#ef8f7a" stroke="#3b1612" stroke-width="1.2"/></g><g class="bulb"><rect x="311.8" y="25.2" width="5" height="4" fill="#3b1612"/><ellipse cx="314.3" cy="33.2" rx="5" ry="7" fill="#e0313a" stroke="#3b1612" stroke-width="1.2"/></g><g class="bulb"><rect x="340.4" y="19.2" width="5" height="4" fill="#3b1612"/><ellipse cx="342.9" cy="27.2" rx="5" ry="7" fill="#c7c14a" stroke="#3b1612" stroke-width="1.2"/></g><g class="bulb"><rect x="368.9" y="11.8" width="5" height="4" fill="#3b1612"/><ellipse cx="371.4" cy="19.8" rx="5" ry="7" fill="#f2b632" stroke="#3b1612" stroke-width="1.2"/></g>
+  </svg>
+  <svg class="strand left" viewBox="0 0 20 700" aria-hidden="true"><path d="M10 0 C 4 175.0, 16 350.0, 10 525.0 S 10 700, 10 700" fill="none" stroke="#3b1612" stroke-width="1.6"/><g class="bulb"><ellipse cx="6" cy="30" rx="5" ry="7" fill="#e0313a" stroke="#3b1612" stroke-width="1.2" transform="rotate(-25 6 30)"/></g><g class="bulb"><ellipse cx="14" cy="74" rx="5" ry="7" fill="#c7c14a" stroke="#3b1612" stroke-width="1.2" transform="rotate(25 14 74)"/></g><g class="bulb"><ellipse cx="6" cy="118" rx="5" ry="7" fill="#f2b632" stroke="#3b1612" stroke-width="1.2" transform="rotate(-25 6 118)"/></g><g class="bulb"><ellipse cx="14" cy="162" rx="5" ry="7" fill="#2f7d8c" stroke="#3b1612" stroke-width="1.2" transform="rotate(25 14 162)"/></g><g class="bulb"><ellipse cx="6" cy="206" rx="5" ry="7" fill="#ef8f7a" stroke="#3b1612" stroke-width="1.2" transform="rotate(-25 6 206)"/></g><g class="bulb"><ellipse cx="14" cy="250" rx="5" ry="7" fill="#e0313a" stroke="#3b1612" stroke-width="1.2" transform="rotate(25 14 250)"/></g><g class="bulb"><ellipse cx="6" cy="294" rx="5" ry="7" fill="#c7c14a" stroke="#3b1612" stroke-width="1.2" transform="rotate(-25 6 294)"/></g><g class="bulb"><ellipse cx="14" cy="338" rx="5" ry="7" fill="#f2b632" stroke="#3b1612" stroke-width="1.2" transform="rotate(25 14 338)"/></g><g class="bulb"><ellipse cx="6" cy="382" rx="5" ry="7" fill="#2f7d8c" stroke="#3b1612" stroke-width="1.2" transform="rotate(-25 6 382)"/></g><g class="bulb"><ellipse cx="14" cy="426" rx="5" ry="7" fill="#ef8f7a" stroke="#3b1612" stroke-width="1.2" transform="rotate(25 14 426)"/></g><g class="bulb"><ellipse cx="6" cy="470" rx="5" ry="7" fill="#e0313a" stroke="#3b1612" stroke-width="1.2" transform="rotate(-25 6 470)"/></g><g class="bulb"><ellipse cx="14" cy="514" rx="5" ry="7" fill="#c7c14a" stroke="#3b1612" stroke-width="1.2" transform="rotate(25 14 514)"/></g><g class="bulb"><ellipse cx="6" cy="558" rx="5" ry="7" fill="#f2b632" stroke="#3b1612" stroke-width="1.2" transform="rotate(-25 6 558)"/></g><g class="bulb"><ellipse cx="14" cy="602" rx="5" ry="7" fill="#2f7d8c" stroke="#3b1612" stroke-width="1.2" transform="rotate(25 14 602)"/></g><g class="bulb"><ellipse cx="6" cy="646" rx="5" ry="7" fill="#ef8f7a" stroke="#3b1612" stroke-width="1.2" transform="rotate(-25 6 646)"/></g><g class="bulb"><ellipse cx="14" cy="690" rx="5" ry="7" fill="#e0313a" stroke="#3b1612" stroke-width="1.2" transform="rotate(25 14 690)"/></g></svg>
+  <svg class="strand right" viewBox="0 0 20 700" aria-hidden="true"><path d="M10 0 C 4 175.0, 16 350.0, 10 525.0 S 10 700, 10 700" fill="none" stroke="#3b1612" stroke-width="1.6"/><g class="bulb"><ellipse cx="6" cy="30" rx="5" ry="7" fill="#e0313a" stroke="#3b1612" stroke-width="1.2" transform="rotate(-25 6 30)"/></g><g class="bulb"><ellipse cx="14" cy="74" rx="5" ry="7" fill="#c7c14a" stroke="#3b1612" stroke-width="1.2" transform="rotate(25 14 74)"/></g><g class="bulb"><ellipse cx="6" cy="118" rx="5" ry="7" fill="#f2b632" stroke="#3b1612" stroke-width="1.2" transform="rotate(-25 6 118)"/></g><g class="bulb"><ellipse cx="14" cy="162" rx="5" ry="7" fill="#2f7d8c" stroke="#3b1612" stroke-width="1.2" transform="rotate(25 14 162)"/></g><g class="bulb"><ellipse cx="6" cy="206" rx="5" ry="7" fill="#ef8f7a" stroke="#3b1612" stroke-width="1.2" transform="rotate(-25 6 206)"/></g><g class="bulb"><ellipse cx="14" cy="250" rx="5" ry="7" fill="#e0313a" stroke="#3b1612" stroke-width="1.2" transform="rotate(25 14 250)"/></g><g class="bulb"><ellipse cx="6" cy="294" rx="5" ry="7" fill="#c7c14a" stroke="#3b1612" stroke-width="1.2" transform="rotate(-25 6 294)"/></g><g class="bulb"><ellipse cx="14" cy="338" rx="5" ry="7" fill="#f2b632" stroke="#3b1612" stroke-width="1.2" transform="rotate(25 14 338)"/></g><g class="bulb"><ellipse cx="6" cy="382" rx="5" ry="7" fill="#2f7d8c" stroke="#3b1612" stroke-width="1.2" transform="rotate(-25 6 382)"/></g><g class="bulb"><ellipse cx="14" cy="426" rx="5" ry="7" fill="#ef8f7a" stroke="#3b1612" stroke-width="1.2" transform="rotate(25 14 426)"/></g><g class="bulb"><ellipse cx="6" cy="470" rx="5" ry="7" fill="#e0313a" stroke="#3b1612" stroke-width="1.2" transform="rotate(-25 6 470)"/></g><g class="bulb"><ellipse cx="14" cy="514" rx="5" ry="7" fill="#c7c14a" stroke="#3b1612" stroke-width="1.2" transform="rotate(25 14 514)"/></g><g class="bulb"><ellipse cx="6" cy="558" rx="5" ry="7" fill="#f2b632" stroke="#3b1612" stroke-width="1.2" transform="rotate(-25 6 558)"/></g><g class="bulb"><ellipse cx="14" cy="602" rx="5" ry="7" fill="#2f7d8c" stroke="#3b1612" stroke-width="1.2" transform="rotate(25 14 602)"/></g><g class="bulb"><ellipse cx="6" cy="646" rx="5" ry="7" fill="#ef8f7a" stroke="#3b1612" stroke-width="1.2" transform="rotate(-25 6 646)"/></g><g class="bulb"><ellipse cx="14" cy="690" rx="5" ry="7" fill="#e0313a" stroke="#3b1612" stroke-width="1.2" transform="rotate(25 14 690)"/></g></svg>
+  <div class="elf side-elf one" aria-hidden="true"><svg viewBox="0 0 80 132"><use href="#elf-climb"/></svg></div>
+  <div class="elf side-elf two" aria-hidden="true"><svg viewBox="0 0 80 132"><use href="#elf-climb"/></svg></div>
   <header class="titlecard">
+    <div class="elf elf-sitter" aria-hidden="true"><svg viewBox="0 0 90 116"><use href="#elf-bulb"/></svg></div>
     <div class="inner">
       <svg class="lights" viewBox="0 0 380 64" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0 10 Q190 78 380 10" fill="none" stroke="#3b1612" stroke-width="1.6"/>
@@ -601,7 +721,7 @@
       </g>
       <text x="30" y="27" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="20" fill="#e0313a">?</text>
     </svg>
-    <p>This escape room is hidden inside a <strong>U-Haul truck</strong>! The exact spot is a surprise, but it’ll be parked somewhere in the <strong>Fryft zone</strong>.</p>
+    <p>This escape room is hidden inside a <strong>U-Haul truck</strong>! The location is a <strong>surprise for now</strong>, but it’ll be parked somewhere in the <strong>Fryft zone</strong>.</p>
   </section>
 
   <div class="vista" aria-hidden="true"></div>
