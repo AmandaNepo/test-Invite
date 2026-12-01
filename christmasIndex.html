@@ -312,7 +312,7 @@
   .error:empty { display: none; }
   .card.invalid { border-color: var(--error); box-shadow: 3px 4px 0 rgba(168, 54, 43, 0.35); }
 
-  .card input[type="text"], .card textarea {
+  .card input[type="text"], .card input[type="tel"], .card textarea {
     width: 100%;
     font: inherit;
     color: var(--ink);
@@ -323,7 +323,7 @@
     padding: 0.35rem 0.1rem;
   }
   .card input::placeholder { color: var(--ink-soft); opacity: 0.7; }
-  .card input[type="text"]:focus-visible, .card textarea:focus-visible { outline: 2px dashed var(--red); outline-offset: 4px; }
+  .card input[type="text"]:focus-visible, .card input[type="tel"]:focus-visible, .card textarea:focus-visible { outline: 2px dashed var(--red); outline-offset: 4px; }
 
   .opts { display: flex; flex-wrap: wrap; gap: 0.55rem; }
   .opt { position: relative; }
@@ -742,6 +742,7 @@
     title: "Christmas Escape",
     questions: [
       { type: "short", title: "Name (first and last)", entry: "entry.1428350631", required: true },
+      { type: "short", title: "Phone Number #", entry: "entry.740635531", required: true, inputType: "tel" },
       { type: "choice", title: "Which day do you plan to go?", entry: "entry.1570402101",
         options: ["Saturday, Dec 5th", "Sunday, Dec 6th", "Monday, Dec 7th", "idk rn but im def pulling up"] }
     ],
@@ -804,6 +805,7 @@
       const f = q.type === "long" ? document.createElement("textarea") : document.createElement("input");
       if (q.type !== "long") f.type = "text";
       if (/name/i.test(q.title)) f.autocomplete = "name";
+      if (q.inputType === "tel") { f.type = "tel"; f.autocomplete = "tel"; f.inputMode = "tel"; }
       f.id = id;
       f.placeholder = "Your answer";
       card.append(lab, f, el("p", "error"));
