@@ -153,6 +153,7 @@
   .staff { background: var(--red); color: #fff; display: flex; flex-direction: column; gap: 1.4vh; }
   .stats { display: flex; justify-content: space-between; gap: 1vw; font-size: 2.5vh; font-weight: 600; }
   .stats b { font-size: 3.6vh; display: block; line-height: 1.1; }
+  .stats .who { display: block; font-size: 1.9vh; font-weight: 500; opacity: 0.9; max-width: 11vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .done-btn {
     font: inherit; font-weight: 700; font-size: 3.4vh;
     color: var(--red); background: #fff;
@@ -255,7 +256,7 @@
     <div class="card staff">
       <div class="stats">
         <div id="elapsed-label">In there for<b id="elapsed">–</b></div>
-        <div>Last group<b id="last">–</b></div>
+        <div>Fastest time<b id="best">–</b><span class="who" id="best-who"></span></div>
         <div>Average<b id="avg">–</b></div>
       </div>
       <button class="done-btn" id="done" type="button">✓ Group completed</button>
@@ -369,9 +370,10 @@
       prevDone = ev.t || prevDone;
       doneCount++;
     });
-    const times = log.map(e => e.mins).filter(m => m != null && m > 0.5 && m < 120);
-    const avg = times.length ? times.reduce((s, m) => s + m, 0) / times.length : null;
-    return { queue, log, avg, last: times.length ? times[times.length - 1] : null, doneCount, eventCount: events.length };
+    const valid = log.filter(e => e.mins != null && e.mins > 0.5 && e.mins < 120);
+    const avg = valid.length ? valid.reduce((s, e) => s + e.mins, 0) / valid.length : null;
+    const best = valid.reduce((b, e) => (!b || e.mins < b.mins ? e : b), null);   // high score = fastest escape
+    return { queue, log, avg, best, doneCount, eventCount: events.length };
   }
 
   function sheetError(e) {
@@ -391,7 +393,7 @@
   let lastAction = null;     // "start" | "done", for Undo
   let undoTimer = null, confirmTimer = null;
 
-  const fmtMin = m => m == null ? "–" : (m < 1 ? "<1 min" : `${Math.round(m)} min`);
+  const mmss = m => { if (m == null) return "–"; const s = Math.round(m * 60); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
   const clock = d => d ? d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "";
 
   function view() {
@@ -419,12 +421,7 @@
     $("next").textContent = next ? next.name : "";
     $("next").hidden = !next;
     $("next-empty").hidden = !!next;
-    let remaining = null;
-    if (avg != null && now) {
-      const el = started ? (Date.now() - now.startAt) / 60000 : 0;
-      remaining = Math.max(1, avg - el);
-    }
-    $("next-meta").textContent = next ? (remaining != null ? `Get ready! About ${Math.round(remaining)} min` : "Get ready, you’re on deck!") : "";
+    $("next-meta").textContent = next ? "Get ready, you’re on deck!" : "";
 
     const list = $("list");
     list.textContent = "";
@@ -433,11 +430,6 @@
       const n = document.createElement("span"); n.className = "num"; n.textContent = i + 3;
       const t = document.createElement("span"); t.className = "txt"; t.textContent = g.name;
       li.append(n, t);
-      if (remaining != null) {
-        const e = document.createElement("span"); e.className = "eta";
-        e.textContent = `~${Math.round(remaining + (i + 1) * avg)} min`;
-        li.append(e);
-      }
       const key = g.name + "|" + (g.t ? +g.t : "");
       if (!firstLoad && !seen.has(key)) li.classList.add("fresh");
       list.append(li);
@@ -448,8 +440,9 @@
     $("list-empty").hidden = rest.length > 0;
     seen = new Set(q.map(g => g.name + "|" + (g.t ? +g.t : "")));
 
-    $("last").textContent = fmtMin(state.last);
-    $("avg").textContent = fmtMin(avg);
+    $("best").textContent = mmss(state.best ? state.best.mins : null);
+    $("best-who").textContent = state.best ? state.best.name : "";
+    $("avg").textContent = mmss(avg);
     if (!$("done").classList.contains("confirm")) setButton(now, started);
     tick();
     firstLoad = false;

@@ -331,9 +331,10 @@
       prevDone = ev.t || prevDone;
       doneCount++;
     });
-    const times = log.map(e => e.mins).filter(m => m != null && m > 0.5 && m < 120);
-    const avg = times.length ? times.reduce((s, m) => s + m, 0) / times.length : null;
-    return { queue, log, avg, last: times.length ? times[times.length - 1] : null, doneCount, eventCount: events.length };
+    const valid = log.filter(e => e.mins != null && e.mins > 0.5 && e.mins < 120);
+    const avg = valid.length ? valid.reduce((s, e) => s + e.mins, 0) / valid.length : null;
+    const best = valid.reduce((b, e) => (!b || e.mins < b.mins ? e : b), null);   // high score = fastest escape
+    return { queue, log, avg, best, doneCount, eventCount: events.length };
   }
 
   function sheetError(e) {
@@ -343,7 +344,7 @@
   }
 
   const $ = id => document.getElementById(id);
-  const RESET_SECONDS = 7;
+  const RESET_SECONDS = 4;
   let waiting = null;   // groups currently in line, from the last check
 
   function lineText(n) {
