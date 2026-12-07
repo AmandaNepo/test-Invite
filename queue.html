@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elf Escape · The Line</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #3b1612;
+    --ink-soft: #8a4a3a;
+    --cream: #f7e7ad;
+    --card: #fff7e2;
+    --red: #e0313a;
+    --teal: #2f7d8c;
+    --coral: #ef8f7a;
+    --olive: #c7c14a;
+    --gold: #f2b632;
+    --title-font: "Mountains of Christmas", Georgia, serif;
+    --body-font: "Fredoka", "Nunito", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body {
+    overflow: hidden;
+    font-family: var(--body-font);
+    color: var(--ink);
+    background:
+      linear-gradient(90deg, rgba(160, 40, 30, 0.5) 2px, transparent 2px) 0 0 / 5vw 5vw,
+      linear-gradient(rgba(160, 40, 30, 0.5) 2px, transparent 2px) 0 0 / 5vw 5vw,
+      repeating-conic-gradient(var(--coral) 0 25%, var(--olive) 0 50%) 0 0 / 10vw 10vw;
+    background-color: var(--coral);
+  }
+  .panel {
+    position: absolute;
+    inset: 4.5vh 6vw;
+    background: var(--cream);
+    background-image: repeating-linear-gradient(100deg, transparent 0 9px, rgba(230, 170, 70, 0.10) 9px 11px);
+    border: 3px solid var(--ink);
+    border-radius: 6px;
+    box-shadow: 0 0 0 6px #fff, 8px 12px 0 6px rgba(59, 22, 18, 0.2);
+  }
+  .sticker {
+    font-family: var(--title-font);
+    font-weight: 700;
+    color: var(--red);
+    -webkit-text-stroke: 2px var(--ink);
+    paint-order: stroke fill;
+    text-shadow:
+      4px 0 0 #fff, -4px 0 0 #fff, 0 4px 0 #fff, 0 -4px 0 #fff,
+      3px 3px 0 #fff, -3px 3px 0 #fff, 3px -3px 0 #fff, -3px -3px 0 #fff,
+      5px 7px 0 rgba(59, 22, 18, 0.2);
+  }
+  .card {
+    position: relative;
+    background: var(--card);
+    border: 3px solid var(--ink);
+    border-radius: 18px;
+    box-shadow: 0 0 0 5px #fff, 5px 8px 0 5px rgba(59, 22, 18, 0.16);
+    padding: 2.4vh 1.8vw;
+    min-width: 0;
+  }
+  .label { font-weight: 700; font-size: 2.6vh; letter-spacing: 0.06em; text-transform: uppercase; }
+  .warn-bar {
+    position: absolute;
+    left: 50%;
+    bottom: 1.4vh;
+    transform: translateX(-50%);
+    z-index: 5;
+    max-width: 80%;
+    padding: 1vh 1.4vw;
+    background: var(--ink);
+    color: #fff7e2;
+    border-radius: 12px;
+    font-size: 2vh;
+    font-weight: 600;
+    text-align: center;
+  }
+  [hidden] { display: none !important; }
+
+  /* decorations */
+  .lights { position: absolute; left: 0; right: 0; top: 0; width: 100%; height: 11vh; overflow: visible; pointer-events: none; }
+  .bulb { animation: twinkle 1.6s ease-in-out infinite; }
+  .bulb:nth-of-type(3n) { animation-delay: -0.5s; }
+  .bulb:nth-of-type(3n+1) { animation-delay: -1.1s; }
+  @keyframes twinkle { 50% { opacity: 0.45; } }
+  .elf { position: absolute; pointer-events: none; z-index: 2; }
+  .elf svg { display: block; width: 100%; height: auto; overflow: visible;
+    filter: drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff); }
+  .strand { position: absolute; top: 0; width: 3vh; height: 100vh; overflow: visible; pointer-events: none; }
+  .strand.l { left: 2.4vw; }
+  .strand.r { right: 2.4vw; }
+  .elf.side-a { width: 8vh; left: calc(2.4vw - 2.6vh); top: 26vh; }
+  .elf.side-b { width: 8vh; right: calc(2.4vw - 2.6vh); top: 50vh; }
+  .elf.side-b .swing { animation-delay: -1.3s; }
+  .swing { animation: swing 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0%; }
+  @keyframes swing { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+  .kickA, .kickB { animation: kick 1s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0%; }
+  .kickB { animation-delay: -0.5s; }
+  @keyframes kick { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(16deg); } }
+  .reach { animation: reach 1.8s ease-in-out infinite; transform-box: fill-box; transform-origin: 0% 100%; }
+  @keyframes reach { 50% { transform: rotate(-8deg); } }
+  .glow { animation: twinkle 1.2s ease-in-out infinite; }
+  .pop { animation: pop 0.7s cubic-bezier(.2, 1.6, .4, 1); }
+  @keyframes pop { 0% { transform: scale(0.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
+  .board {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    grid-template-rows: auto 1fr;
+    gap: 2.4vh 2.2vw;
+    padding: 3vh 2.6vw 3vh;
+  }
+  .board .lights { height: 6vh; }
+  header { grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: center; gap: 2vw; padding-top: 4.2vh; }
+  header h1 { font-size: 8.2vh; line-height: 1; }
+  header .sub { font-size: 3.4vh; font-weight: 600; opacity: 0.75; }
+  .left { display: grid; grid-template-rows: 1.3fr 1fr; gap: 2.8vh; min-height: 0; }
+  .now, .next { display: flex; flex-direction: column; justify-content: center; text-align: center; }
+  .now .label { color: var(--red); }
+  .now .name { font-size: 11vh; line-height: 1.02; margin-top: 1vh; overflow-wrap: anywhere; text-wrap: balance; }
+  .now .meta { margin-top: 1.2vh; font-size: 2.8vh; font-weight: 600; }
+  .next { background: var(--teal); color: #fff; }
+  .next .name { font-weight: 700; font-size: 7vh; line-height: 1.05; margin-top: 0.6vh; overflow-wrap: anywhere; text-wrap: balance; }
+  .next .meta { margin-top: 0.8vh; font-size: 2.6vh; font-weight: 500; opacity: 0.92; }
+  .empty { font-weight: 600; font-size: 3.4vh; opacity: 0.75; margin-top: 1vh; }
+
+  .right { display: grid; grid-template-rows: 1fr auto; gap: 2.8vh; min-height: 0; }
+  .line { display: flex; flex-direction: column; min-height: 0; }
+  .line .label { margin-bottom: 1.4vh; }
+  ol { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 1vh; overflow: hidden; }
+  li {
+    display: flex; align-items: center; gap: 1vw;
+    font-weight: 600; font-size: 3.2vh; line-height: 1.15;
+    padding: 0.8vh 1.1vw 0.8vh 0.7vw;
+    background: #fff; border: 2px solid var(--ink); border-radius: 999px; min-width: 0;
+  }
+  li .num {
+    flex: 0 0 auto; display: grid; place-items: center;
+    width: 4.4vh; height: 4.4vh; border-radius: 50%;
+    background: var(--gold); border: 2px solid var(--ink);
+    font-size: 2.3vh; font-weight: 700;
+  }
+  li .txt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  li .eta { flex: 0 0 auto; font-size: 2.3vh; font-weight: 600; opacity: 0.7; }
+  .fresh { animation: fresh 2.4s ease-out; }
+  @keyframes fresh { 0% { background: var(--gold); } 100% { background: #fff; } }
+  .more { margin-top: 1vh; font-size: 2.5vh; font-weight: 600; opacity: 0.75; padding-left: 0.6vw; }
+
+  .staff { background: var(--red); color: #fff; display: flex; flex-direction: column; gap: 1.4vh; }
+  .stats { display: flex; justify-content: space-between; gap: 1vw; font-size: 2.5vh; font-weight: 600; }
+  .stats b { font-size: 3.6vh; display: block; line-height: 1.1; }
+  .done-btn {
+    font: inherit; font-weight: 700; font-size: 3.4vh;
+    color: var(--red); background: #fff;
+    border: 3px solid var(--ink); border-radius: 999px;
+    padding: 1.3vh 1.4vw; cursor: pointer;
+    box-shadow: 3px 5px 0 rgba(59, 22, 18, 0.35);
+  }
+  .done-btn.confirm { background: var(--gold); color: var(--ink); }
+  .done-btn.start { background: var(--teal); color: #fff; }
+  .done-btn:active { transform: translateY(2px); }
+  .done-btn:focus-visible { outline: 4px dashed #fff; outline-offset: 4px; }
+  .done-btn:disabled { opacity: 0.55; cursor: default; }
+  .undo { align-self: center; font: inherit; font-size: 2.3vh; font-weight: 600; color: #fff; background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .elf.bulb-elf { width: 9vh; left: 4vw; top: -1vh; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bulb, .swing, .kickA, .kickB, .reach, .glow, .pop, .fresh { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="candy" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+      <rect width="6" height="6" fill="#ffffff"/><rect width="3" height="6" fill="#e0313a"/>
+    </pattern>
+    <symbol id="ehead" viewBox="0 0 80 70" overflow="visible">
+      <g stroke="#3b1612" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M21 42 L5 31 L22 50 Z" fill="#f2a593"/>
+        <path d="M59 42 L75 31 L58 50 Z" fill="#f2a593"/>
+        <circle cx="40" cy="45" r="21" fill="#f6b8a2"/>
+        <path d="M22 37 C 26 43, 30 39, 33 43 C 36 38, 40 43, 44 39 C 47 43, 52 38, 57 42" fill="none" stroke="#b5603c" stroke-width="2"/>
+        <path d="M19 34 C 18 14, 40 0, 62 4 C 74 6, 80 16, 76 26 C 72 20, 64 16, 58 18 C 61 24, 62 30, 61 34 Z" fill="#2f7d8c"/>
+        <path d="M30 28 C 34 14, 48 8, 60 8" fill="none" stroke="#1f5c68" stroke-width="1.2"/>
+        <circle cx="75" cy="28" r="6.5" fill="#ffffff"/>
+        <path d="M16 35 C 15 28, 23 27, 27 29 C 31 25, 37 26, 40 28 C 44 25, 50 26, 53 29 C 58 26, 66 28, 64 35 C 66 41, 58 42, 54 40 C 50 43, 44 42, 40 40 C 36 43, 30 42, 27 40 C 22 43, 14 41, 16 35 Z" fill="#ffffff"/>
+      </g>
+      <ellipse cx="33" cy="48" rx="1.9" ry="2.6" fill="#3b1612"/><ellipse cx="47" cy="48" rx="1.9" ry="2.6" fill="#3b1612"/>
+      <circle cx="27" cy="54" r="3.4" fill="#ff7a8a" opacity="0.75"/><circle cx="53" cy="54" r="3.4" fill="#ff7a8a" opacity="0.75"/>
+      <path d="M35 55 Q40 61 45 55" fill="none" stroke="#3b1612" stroke-width="1.7" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="elf-climb" viewBox="0 0 80 132" overflow="visible">
+      <g class="swing">
+        <path d="M31 87 C 24 62, 32 32, 38 10" fill="none" stroke="#3b1612" stroke-width="9" stroke-linecap="round"/><path d="M31 87 C 24 62, 32 32, 38 10" fill="none" stroke="#2f7d8c" stroke-width="6" stroke-linecap="round"/><path d="M49 87 C 54 62, 46 38, 42 18" fill="none" stroke="#3b1612" stroke-width="9" stroke-linecap="round"/><path d="M49 87 C 54 62, 46 38, 42 18" fill="none" stroke="#2f7d8c" stroke-width="6" stroke-linecap="round"/>
+        <g class="kickA" stroke="#3b1612" stroke-width="1.6" stroke-linejoin="round"><rect x="30" y="110" width="8" height="17" rx="3" fill="url(#candy)"/><path d="M29 125 L39 125 L39 131 C 34 134, 26 133, 25 129 Z" fill="#7aa33a"/></g>
+        <g class="kickB" stroke="#3b1612" stroke-width="1.6" stroke-linejoin="round"><rect x="42" y="110" width="8" height="17" rx="3" fill="url(#candy)"/><path d="M41 125 L51 125 L55 129 C 54 133, 46 134, 41 131 Z" fill="#7aa33a"/></g>
+        <g stroke="#3b1612" stroke-width="1.6" stroke-linejoin="round"><path d="M28 85 C 25 96, 24 106, 26 112 L54 112 C 56 106, 55 96, 52 85 Z" fill="#2f7d8c"/><rect x="25" y="103" width="30" height="5" fill="#6b3a24"/><rect x="37" y="102" width="6" height="7" fill="#f2b632"/></g>
+        <use href="#ehead" y="20" width="80" height="70"/>
+        <circle cx="38" cy="10" r="4.6" fill="#e0313a" stroke="#3b1612" stroke-width="1.6"/><circle cx="42" cy="18" r="4.6" fill="#e0313a" stroke="#3b1612" stroke-width="1.6"/>
+      </g>
+    </symbol>
+    <symbol id="elf-bulb" viewBox="0 0 90 116" overflow="visible">
+      <path d="M29 68 C 22 76, 19 84, 20 90" fill="none" stroke="#3b1612" stroke-width="9" stroke-linecap="round"/><path d="M29 68 C 22 76, 19 84, 20 90" fill="none" stroke="#2f7d8c" stroke-width="6" stroke-linecap="round"/><circle cx="20" cy="91" r="4.6" fill="#f6b8a2" stroke="#3b1612" stroke-width="1.6"/>
+      <g class="kickA" stroke="#3b1612" stroke-width="1.6" stroke-linejoin="round"><rect x="30" y="88" width="8" height="17" rx="3" fill="url(#candy)"/><path d="M29 103 L39 103 L39 109 C 34 112, 26 111, 25 107 Z" fill="#7aa33a"/></g><g class="kickB" stroke="#3b1612" stroke-width="1.6" stroke-linejoin="round"><rect x="42" y="88" width="8" height="17" rx="3" fill="url(#candy)"/><path d="M41 103 L51 103 L55 107 C 54 111, 46 112, 41 109 Z" fill="#7aa33a"/></g>
+      <g stroke="#3b1612" stroke-width="1.6" stroke-linejoin="round"><path d="M28 63 C 25 74, 24 84, 26 90 L54 90 C 56 84, 55 74, 52 63 Z" fill="#2f7d8c"/><path d="M29 63 L40 70 L51 63" fill="none" stroke="#1f5c68" stroke-width="1.2"/><rect x="25" y="81" width="30" height="5" fill="#6b3a24"/><rect x="37" y="80" width="6" height="7" fill="#f2b632"/></g>
+      <use href="#ehead" width="80" height="70"/>
+      <g class="reach">
+        <path d="M51 68 C 62 60, 70 48, 73 37" fill="none" stroke="#3b1612" stroke-width="9" stroke-linecap="round"/><path d="M51 68 C 62 60, 70 48, 73 37" fill="none" stroke="#2f7d8c" stroke-width="6" stroke-linecap="round"/>
+        <rect x="69.5" y="27" width="7" height="6" fill="#8f8a80" stroke="#3b1612" stroke-width="1.4"/>
+        <ellipse class="glow" cx="73" cy="19" rx="6.5" ry="8.5" fill="#f2b632" stroke="#3b1612" stroke-width="1.4"/>
+        <circle cx="73" cy="36" r="4.6" fill="#f6b8a2" stroke="#3b1612" stroke-width="1.6"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+<svg class="strand l" viewBox="0 0 20 1000" preserveAspectRatio="none" aria-hidden="true"><path d="M10 0 C 4 250, 16 500, 10 750 S 10 1000, 10 1000" fill="none" stroke="#3b1612" stroke-width="1.6" vector-effect="non-scaling-stroke"/><g class="bulb"><ellipse cx="6" cy="40" rx="5" ry="7" fill="#f2b632" stroke="#3b1612" stroke-width="1.2"/></g><g class="bulb"><ellipse cx="14" cy="110" rx="5" ry="7" fill="#2f7d8c" stroke="#3b1612" stroke-width="1.2"/></g><g class="bulb"><ellipse cx="6" cy="180" rx="5" ry="7" fill="#ef8f7a" stroke="#3b1612" stroke-width="1.2"/></g><g class="bulb"><ellipse cx="14" cy="250" rx="5" ry="7" fill="#e0313a" stroke="#3b1612" stroke-width="1.2"/></g><g class="bulb"><ellipse cx="6" cy="320" rx="5" ry="7" fill="#c7c14a" stroke="#3b1612" stroke-width="1.2"/></g><g class="bulb"><ellipse cx="14" cy="390" rx="5" ry="7" fill="#f2b632" stroke="#3b1612" stroke-width="1.2"/></g><g class="bulb"><ellipse cx="6" cy="460" rx="5" ry="7" fill="#2f7d8c" stroke="#3b1612" stroke-width="1.2"/></g><g class="bulb"><ellipse cx="14" cy="530" rx="5" ry="7" fill="#ef8f7a" stroke="#3b1612" stroke-width="1.2"/></g><g class="bulb"><ellipse cx="6" cy="600" rx="5" ry="7" fill="#e0313a" stroke="#3b1612" stroke-width="1.2"/></g><g class="bulb"><ellipse cx="14" cy="670" rx="5" ry="7" fill="#c7c14a" stroke="#3b1612" stroke-width="1.2"/></g><g class="bulb"><ellipse cx="6" cy="740" rx="5" ry="7" fill="#f2b632" stroke="#3b1612" stroke-width="1.2"/></g><g class="bulb"><ellipse cx="14" cy="810" rx="5" ry="7" fill="#2f7d8c" stroke="#3b1612" stroke-width="1.2"/></g><g class="bulb"><ellipse cx="6" cy="880" rx="5" ry="7" fill="#ef8f7a" stroke="#3b1612" stroke-width="1.2"/></g><g class="bulb"><ellipse cx="14" cy="950" rx="5" ry="7" fill="#e0313a" stroke="#3b1612" stroke-width="1.2"/></g></svg><svg class="strand r" viewBox="0 0 20 1000" preserveAspectRatio="none" aria-hidden="true"><path d="M10 0 C 4 250, 16 500, 10 750 S 10 1000, 10 1000" fill="none" stroke="#3b1612" stroke-width="1.6" vector-effect="non-scaling-stroke"/><g class="bulb"><ellipse cx="6" cy="40" rx="5" ry="7" fill="#f2b632" stroke="#3b1612" stroke-width="1.2"/></g><g class="bulb"><ellipse cx="14" cy="110" rx="5" ry="7" fill="#2f7d8c" stroke="#3b1612" stroke-width="1.2"/></g><g class="bulb"><ellipse cx="6" cy="180" rx="5" ry="7" fill="#ef8f7a" stroke="#3b1612" stroke-width="1.2"/></g><g class="bulb"><ellipse cx="14" cy="250" rx="5" ry="7" fill="#e0313a" stroke="#3b1612" stroke-width="1.2"/></g><g class="bulb"><ellipse cx="6" cy="320" rx="5" ry="7" fill="#c7c14a" stroke="#3b1612" stroke-width="1.2"/></g><g class="bulb"><ellipse cx="14" cy="390" rx="5" ry="7" fill="#f2b632" stroke="#3b1612" stroke-width="1.2"/></g><g class="bulb"><ellipse cx="6" cy="460" rx="5" ry="7" fill="#2f7d8c" stroke="#3b1612" stroke-width="1.2"/></g><g class="bulb"><ellipse cx="14" cy="530" rx="5" ry="7" fill="#ef8f7a" stroke="#3b1612" stroke-width="1.2"/></g><g class="bulb"><ellipse cx="6" cy="600" rx="5" ry="7" fill="#e0313a" stroke="#3b1612" stroke-width="1.2"/></g><g class="bulb"><ellipse cx="14" cy="670" rx="5" ry="7" fill="#c7c14a" stroke="#3b1612" stroke-width="1.2"/></g><g class="bulb"><ellipse cx="6" cy="740" rx="5" ry="7" fill="#f2b632" stroke="#3b1612" stroke-width="1.2"/></g><g class="bulb"><ellipse cx="14" cy="810" rx="5" ry="7" fill="#2f7d8c" stroke="#3b1612" stroke-width="1.2"/></g><g class="bulb"><ellipse cx="6" cy="880" rx="5" ry="7" fill="#ef8f7a" stroke="#3b1612" stroke-width="1.2"/></g><g class="bulb"><ellipse cx="14" cy="950" rx="5" ry="7" fill="#e0313a" stroke="#3b1612" stroke-width="1.2"/></g></svg>
+<div class="elf side-a" aria-hidden="true"><svg viewBox="0 0 80 132"><use href="#elf-climb"/></svg></div>
+<div class="elf side-b" aria-hidden="true"><svg viewBox="0 0 80 132"><use href="#elf-climb"/></svg></div>
+
+<main class="panel board">
+  <svg class="lights" viewBox="0 0 400 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4 Q200 70 400 4" fill="none" stroke="#3b1612" stroke-width="1.6"/><g class="bulb"><rect x="22.5" y="10.7" width="5" height="4" fill="#3b1612"/><ellipse cx="25.0" cy="18.7" rx="5" ry="7" fill="#e0313a" stroke="#3b1612" stroke-width="1.2"/></g><g class="bulb"><rect x="47.5" y="17.4" width="5" height="4" fill="#3b1612"/><ellipse cx="50.0" cy="25.4" rx="5" ry="7" fill="#c7c14a" stroke="#3b1612" stroke-width="1.2"/></g><g class="bulb"><rect x="72.5" y="23.1" width="5" height="4" fill="#3b1612"/><ellipse cx="75.0" cy="31.1" rx="5" ry="7" fill="#f2b632" stroke="#3b1612" stroke-width="1.2"/></g><g class="bulb"><rect x="97.5" y="27.8" width="5" height="4" fill="#3b1612"/><ellipse cx="100.0" cy="35.8" rx="5" ry="7" fill="#2f7d8c" stroke="#3b1612" stroke-width="1.2"/></g><g class="bulb"><rect x="122.5" y="31.4" width="5" height="4" fill="#3b1612"/><ellipse cx="125.0" cy="39.4" rx="5" ry="7" fill="#ef8f7a" stroke="#3b1612" stroke-width="1.2"/></g><g class="bulb"><rect x="147.5" y="33.9" width="5" height="4" fill="#3b1612"/><ellipse cx="150.0" cy="41.9" rx="5" ry="7" fill="#e0313a" stroke="#3b1612" stroke-width="1.2"/></g><g class="bulb"><rect x="172.5" y="35.5" width="5" height="4" fill="#3b1612"/><ellipse cx="175.0" cy="43.5" rx="5" ry="7" fill="#c7c14a" stroke="#3b1612" stroke-width="1.2"/></g><g class="bulb"><rect x="197.5" y="36.0" width="5" height="4" fill="#3b1612"/><ellipse cx="200.0" cy="44.0" rx="5" ry="7" fill="#f2b632" stroke="#3b1612" stroke-width="1.2"/></g><g class="bulb"><rect x="222.5" y="35.5" width="5" height="4" fill="#3b1612"/><ellipse cx="225.0" cy="43.5" rx="5" ry="7" fill="#2f7d8c" stroke="#3b1612" stroke-width="1.2"/></g><g class="bulb"><rect x="247.5" y="33.9" width="5" height="4" fill="#3b1612"/><ellipse cx="250.0" cy="41.9" rx="5" ry="7" fill="#ef8f7a" stroke="#3b1612" stroke-width="1.2"/></g><g class="bulb"><rect x="272.5" y="31.4" width="5" height="4" fill="#3b1612"/><ellipse cx="275.0" cy="39.4" rx="5" ry="7" fill="#e0313a" stroke="#3b1612" stroke-width="1.2"/></g><g class="bulb"><rect x="297.5" y="27.8" width="5" height="4" fill="#3b1612"/><ellipse cx="300.0" cy="35.8" rx="5" ry="7" fill="#c7c14a" stroke="#3b1612" stroke-width="1.2"/></g><g class="bulb"><rect x="322.5" y="23.1" width="5" height="4" fill="#3b1612"/><ellipse cx="325.0" cy="31.1" rx="5" ry="7" fill="#f2b632" stroke="#3b1612" stroke-width="1.2"/></g><g class="bulb"><rect x="347.5" y="17.4" width="5" height="4" fill="#3b1612"/><ellipse cx="350.0" cy="25.4" rx="5" ry="7" fill="#2f7d8c" stroke="#3b1612" stroke-width="1.2"/></g><g class="bulb"><rect x="372.5" y="10.7" width="5" height="4" fill="#3b1612"/><ellipse cx="375.0" cy="18.7" rx="5" ry="7" fill="#ef8f7a" stroke="#3b1612" stroke-width="1.2"/></g></svg>
+  <div class="elf bulb-elf" aria-hidden="true"><svg viewBox="0 0 90 116"><use href="#elf-bulb"/></svg></div>
+  <header>
+    <h1 class="sticker">Elf Escape</h1>
+    <span class="sub">The Line</span>
+  </header>
+
+  <section class="left">
+    <div class="card now">
+      <div class="label" id="now-label">Now escaping</div>
+      <div class="name sticker" id="now"></div>
+      <div class="meta" id="now-meta"></div>
+      <div class="empty" id="now-empty" hidden>The escape room is open! Sign in to go next.</div>
+    </div>
+    <div class="card next">
+      <div class="label">Up next</div>
+      <div class="name" id="next"></div>
+      <div class="meta" id="next-meta"></div>
+      <div class="empty" id="next-empty" hidden>Nobody yet!</div>
+    </div>
+  </section>
+
+  <section class="right">
+    <div class="card line">
+      <div class="label">In line</div>
+      <ol id="list"></ol>
+      <div class="more" id="more" hidden></div>
+      <div class="empty" id="list-empty" hidden>No one else in line.</div>
+    </div>
+    <div class="card staff">
+      <div class="stats">
+        <div id="elapsed-label">In there for<b id="elapsed">–</b></div>
+        <div>Last group<b id="last">–</b></div>
+        <div>Average<b id="avg">–</b></div>
+      </div>
+      <button class="done-btn" id="done" type="button">✓ Group completed</button>
+      <button class="undo" id="undo" type="button" hidden>Undo</button>
+    </div>
+  </section>
+
+  <div class="warn-bar" id="warn" hidden></div>
+</main>
+
+<script>
+  /* ============================================================
+     SETUP: shared by signin.html and queue.html
+     The Google Sheet must be shared as "Anyone with the link → Viewer",
+     and its two response tabs renamed to exactly "Sign in" and "Completed".
+     ============================================================ */
+  const SHEET_ID = "16Ppo4_NUab-kuphzpjDBXgKUHy0WbYyqJxvBg6cOHMA";
+  const SIGNIN_TAB = "Sign in";
+  const DONE_TAB = "Completed";
+  const SIGNIN_FORM = { id: "1FAIpQLSez6eXFhJl2ml7JZJZwiAtnjfpQQQR5MU4Bh-B7gHi813xamg", entry: "entry.1972065896" };
+  const DONE_FORM = { id: "1FAIpQLSfw_bVuBGOFZ09Our1n-bdt4pT5pUtRCI3hz14Jhx4JiB4CHw", entry: "entry.202935995" };
+  const UNDO_MARK = "[undo]";
+  const START_MARK = "[start] ";   // the Start button saves "[start] Group Name" in the Completed tab
+  /* ============================================================ */
+
+  async function postForm(form, value) {
+    const body = new URLSearchParams();
+    body.append(form.entry, value);
+    // Google doesn't let other sites read its reply ("no-cors"), so we send and trust it landed.
+    await fetch(`https://docs.google.com/forms/d/e/${form.id}/formResponse`, {
+      method: "POST", mode: "no-cors",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: body.toString()
+    });
+  }
+
+  function parseCSV(text) {
+    const rows = []; let row = [], cell = "", q = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) {
+        if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+        else if (c === '"') q = false;
+        else cell += c;
+      } else if (c === '"') q = true;
+      else if (c === ",") { row.push(cell); cell = ""; }
+      else if (c === "\n" || c === "\r") {
+        if (c === "\r" && text[i + 1] === "\n") i++;
+        row.push(cell); rows.push(row); row = []; cell = "";
+      } else cell += c;
+    }
+    if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
+    return rows;
+  }
+
+  // Google's timestamps look like "12/5/2026 19:42:10"
+  function parseTime(s) {
+    const m = (s || "").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+    if (m) return new Date(+m[3], +m[1] - 1, +m[2], +m[4], +m[5], +(m[6] || 0));
+    const d = new Date(s);
+    return isNaN(d) ? null : d;
+  }
+
+  async function fetchTab(tab) {
+    const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(tab)}&_=${Date.now()}`;
+    const res = await fetch(url, { cache: "no-store" });
+    if (!res.ok) throw new Error("sheet");
+    const text = await res.text();
+    if (/^\s*</.test(text)) throw new Error("sheet");   // got a sign-in page, not data
+    return text;
+  }
+
+  function rowsFrom(text) {
+    const rows = parseCSV(text);
+    const head = (rows.shift() || []).map(h => h.trim().toLowerCase());
+    let nameCol = head.findIndex(h => h.includes("name"));
+    if (nameCol < 0) nameCol = 1;
+    return rows
+      .filter(r => (r[nameCol] || "").trim())
+      .map(r => ({ t: parseTime(r[0]), name: r[nameCol].trim() }));
+  }
+
+  const norm = s => s.trim().toLowerCase().replace(/\s+/g, " ");
+
+  // Everyone who signed in, minus everyone marked completed.
+  // The Completed tab also holds "[start] Name" rows (Start button) and "[undo]" rows (cancel the row before).
+  async function loadQueue() {
+    const [a, b] = await Promise.all([fetchTab(SIGNIN_TAB), fetchTab(DONE_TAB)]);
+    if (a === b && a.trim()) throw new Error("tabs");
+    const signins = rowsFrom(a);
+    const events = [];
+    rowsFrom(b).forEach(r => { if (norm(r.name) === UNDO_MARK) events.pop(); else events.push(r); });
+    const queue = signins.map(g => ({ name: g.name, t: g.t, startAt: null }));
+    const log = [];
+    let prevDone = null, doneCount = 0;
+    events.forEach(ev => {
+      if (norm(ev.name).startsWith(START_MARK.trim().toLowerCase())) {
+        const nm = ev.name.slice(ev.name.indexOf("]") + 1);
+        const g = queue.find(x => norm(x.name) === norm(nm));
+        if (g) g.startAt = ev.t;
+        return;
+      }
+      const i = queue.findIndex(g => norm(g.name) === norm(ev.name));
+      if (i < 0) return;
+      const g = queue.splice(i, 1)[0];
+      // Time = Start → Completed. If Start wasn't pressed, fall back to the previous finish (or their sign-in, if later).
+      let start = g.startAt;
+      if (!start) start = prevDone && g.t ? new Date(Math.max(prevDone, g.t)) : (prevDone || g.t);
+      const mins = start && ev.t ? Math.max(0, (ev.t - start) / 60000) : null;
+      log.push({ name: g.name, signin: g.t, start, done: ev.t, mins });
+      prevDone = ev.t || prevDone;
+      doneCount++;
+    });
+    const times = log.map(e => e.mins).filter(m => m != null && m > 0.5 && m < 120);
+    const avg = times.length ? times.reduce((s, m) => s + m, 0) / times.length : null;
+    return { queue, log, avg, last: times.length ? times[times.length - 1] : null, doneCount, eventCount: events.length };
+  }
+
+  function sheetError(e) {
+    return e && e.message === "tabs"
+      ? "Can’t find the “Sign in” and “Completed” tabs. Rename the two response tabs in the Google Sheet to exactly those names."
+      : "Can’t reach the sign-up sheet. Check the Wi-Fi, and that the Sheet is shared as “Anyone with the link → Viewer”. Retrying…";
+  }
+
+  const $ = id => document.getElementById(id);
+  const REFRESH_SECONDS = 5;
+  const MAX_LIST = 6;
+
+  let state = null, seen = new Set(), firstLoad = true, lastNow = null;
+  // Taps from this screen that the Sheet hasn't shown yet, so the board reacts instantly.
+  let pendingDone = [];      // { name, expect }
+  let pendingStart = null;   // { name, at }
+  let lastAction = null;     // "start" | "done", for Undo
+  let undoTimer = null, confirmTimer = null;
+
+  const fmtMin = m => m == null ? "–" : (m < 1 ? "<1 min" : `${Math.round(m)} min`);
+  const clock = d => d ? d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "";
+
+  function view() {
+    const q = state ? state.queue.map(g => ({ ...g })) : [];
+    pendingDone.forEach(p => { const i = q.findIndex(g => g.name === p.name); if (i >= 0) q.splice(i, 1); });
+    if (q[0] && !q[0].startAt && pendingStart && pendingStart.name === q[0].name) q[0].startAt = pendingStart.at;
+    return q;
+  }
+
+  function render() {
+    if (!state) return;
+    const q = view();
+    const [now, next, ...rest] = q;
+    const avg = state.avg;
+    const started = !!(now && now.startAt);
+
+    $("now-label").textContent = now && !started ? "You’re up! Head on in" : "Now escaping";
+    $("now").textContent = now ? now.name : "";
+    $("now").hidden = !now;
+    $("now-empty").hidden = !!now;
+    if (now && now.name !== lastNow && !firstLoad) { $("now").classList.remove("pop"); void $("now").offsetWidth; $("now").classList.add("pop"); }
+    lastNow = now ? now.name : null;
+    $("now-meta").textContent = started ? `Started ${clock(now.startAt)}` : "";
+
+    $("next").textContent = next ? next.name : "";
+    $("next").hidden = !next;
+    $("next-empty").hidden = !!next;
+    let remaining = null;
+    if (avg != null && now) {
+      const el = started ? (Date.now() - now.startAt) / 60000 : 0;
+      remaining = Math.max(1, avg - el);
+    }
+    $("next-meta").textContent = next ? (remaining != null ? `Get ready! About ${Math.round(remaining)} min` : "Get ready, you’re on deck!") : "";
+
+    const list = $("list");
+    list.textContent = "";
+    rest.slice(0, MAX_LIST).forEach((g, i) => {
+      const li = document.createElement("li");
+      const n = document.createElement("span"); n.className = "num"; n.textContent = i + 3;
+      const t = document.createElement("span"); t.className = "txt"; t.textContent = g.name;
+      li.append(n, t);
+      if (remaining != null) {
+        const e = document.createElement("span"); e.className = "eta";
+        e.textContent = `~${Math.round(remaining + (i + 1) * avg)} min`;
+        li.append(e);
+      }
+      const key = g.name + "|" + (g.t ? +g.t : "");
+      if (!firstLoad && !seen.has(key)) li.classList.add("fresh");
+      list.append(li);
+    });
+    const extra = rest.length - MAX_LIST;
+    $("more").hidden = extra <= 0;
+    $("more").textContent = extra > 0 ? `+ ${extra} more group${extra === 1 ? "" : "s"}` : "";
+    $("list-empty").hidden = rest.length > 0;
+    seen = new Set(q.map(g => g.name + "|" + (g.t ? +g.t : "")));
+
+    $("last").textContent = fmtMin(state.last);
+    $("avg").textContent = fmtMin(avg);
+    if (!$("done").classList.contains("confirm")) setButton(now, started);
+    tick();
+    firstLoad = false;
+  }
+
+  function setButton(now, started) {
+    const btn = $("done");
+    btn.disabled = !now;
+    btn.classList.toggle("start", !!now && !started);
+    btn.textContent = !now ? "✓ Group completed" : started ? "✓ Group completed" : "▶ Start";
+  }
+
+  function tick() {
+    if (!state) return;
+    const now = view()[0];
+    if (!now || !now.startAt) { $("elapsed").textContent = "–"; return; }
+    const s = Math.max(0, Math.floor((Date.now() - now.startAt) / 1000));
+    $("elapsed").textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  }
+
+  async function refresh() {
+    try {
+      state = await loadQueue();
+      pendingDone = pendingDone.filter(p => state.doneCount < p.expect);
+      if (pendingStart) {
+        const g = state.queue.find(x => x.name === pendingStart.name);
+        if (!g || g.startAt) pendingStart = null;
+      }
+      $("warn").hidden = true;
+      render();
+    } catch (e) {
+      $("warn").textContent = sheetError(e);
+      $("warn").hidden = false;
+    }
+  }
+
+  function showUndo(kind) {
+    lastAction = kind;
+    $("undo").textContent = kind === "start" ? "Undo start" : "Undo completed";
+    $("undo").hidden = false;
+    clearTimeout(undoTimer);
+    undoTimer = setTimeout(() => { $("undo").hidden = true; }, 60000);
+  }
+
+  $("done").addEventListener("click", async () => {
+    if (!state) return;
+    const now = view()[0];
+    if (!now) return;
+    const btn = $("done");
+
+    // Not started yet: one tap starts the clock.
+    if (!now.startAt) {
+      btn.disabled = true;
+      try {
+        await postForm(DONE_FORM, START_MARK + now.name);
+        pendingStart = { name: now.name, at: new Date() };
+        showUndo("start");
+      } catch (e) { failed(); }
+      btn.disabled = false;
+      render();
+      return;
+    }
+
+    // Started: two taps to complete, so a stray click doesn't bump anyone.
+    if (!btn.classList.contains("confirm")) {
+      btn.classList.add("confirm");
+      btn.textContent = `Tap again: ${now.name} finished?`;
+      clearTimeout(confirmTimer);
+      confirmTimer = setTimeout(() => { btn.classList.remove("confirm"); render(); }, 4000);
+      return;
+    }
+    clearTimeout(confirmTimer);
+    btn.disabled = true;
+    btn.textContent = "Saving…";
+    try {
+      await postForm(DONE_FORM, now.name);
+      pendingDone.push({ name: now.name, expect: state.doneCount + pendingDone.length + 1 });
+      showUndo("done");
+    } catch (e) { failed(); }
+    btn.classList.remove("confirm");
+    btn.disabled = false;
+    render();
+  });
+
+  function failed() {
+    $("warn").textContent = "Couldn’t save that. Check the Wi-Fi and tap again.";
+    $("warn").hidden = false;
+  }
+
+  $("undo").addEventListener("click", async () => {
+    $("undo").hidden = true;
+    try {
+      await postForm(DONE_FORM, UNDO_MARK);
+      if (lastAction === "start") pendingStart = null;
+      if (lastAction === "done" && pendingDone.length) pendingDone.pop();
+    } catch (e) { failed(); }
+    render();
+    setTimeout(refresh, 1500);
+  });
+
+  refresh();
+  setInterval(refresh, REFRESH_SECONDS * 1000);
+  setInterval(tick, 1000);
+</script>
+</body>
+</html>
